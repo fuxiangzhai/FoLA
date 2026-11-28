@@ -23,7 +23,7 @@
 <br>
 
 <p align="center">
-  <img src="assets/teaser.jpg" width="94%" alt="FoLA overview">
+  <img src="docs/static/images/teaser.jpg" width="94%" alt="FoLA overview">
 </p>
 
 **FoLA (Forethought with Latent Actions)** distills the effect of prompt-derived checklists into compact latent guidance for unified image generation. At inference, a lightweight latent policy writes latent tokens once from the prompt, enabling single-pass generation without decoding explicit text.
@@ -200,7 +200,7 @@ Scoring scripts and setup instructions for all four benchmarks (**GenEval**, **D
 ## Training
 
 <p align="center">
-  <img src="assets/pipeline.jpg" width="82%" alt="FoLA training and inference pipeline">
+  <img src="docs/static/images/pipeline.jpg" width="82%" alt="FoLA training and inference pipeline">
 </p>
 
 FoLA is trained in two stages from `ByteDance-Seed/BAGEL-7B-MoT` on [`FuxiangZhai/FoLA-14K`](https://huggingface.co/datasets/FuxiangZhai/FoLA-14K) (reference hardware: 14×A100-40GB, ~30–32 GB/GPU; Stage 1 ~3.6 h, Stage 2 ~7.5 h).

@@ -5,7 +5,8 @@ __pycache__/
 outputs/
 *.png
 *.jpg
-!assets/*.jpg
+!docs/**/*.jpg
+!docs/**/*.png
 *.safetensors
 *.pt
 *.log

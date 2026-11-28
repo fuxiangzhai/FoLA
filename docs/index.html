@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoLA: Latent Forethought Guides Unified Image Generation</title>
+<meta name="description" content="FoLA distills the effect of explicit checklists into latent guidance for unified image generation.">
+<meta property="og:title" content="FoLA: Latent Forethought Guides Unified Image Generation">
+<meta property="og:description" content="FoLA distills the effect of explicit checklists into latent guidance for unified image generation.">
+<meta property="og:image" content="static/images/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #366fb0;
+    --accent-soft: #eaf1fa;
+    --border: #d8dee4;
+    --bg-alt: #f6f8fa;
+    --ok: #1a7f37;
+    --bad: #cf222e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    background: #fff;
+  }
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header.container { text-align: center; padding-top: 120px; padding-bottom: 56px; }
+  h1 { font-size: 2.4rem; line-height: 1.3; margin: 0 0 36px; font-weight: 700; }
+  h1 .name { color: var(--accent); }
+  .authors { font-size: 1.15rem; margin: 0 0 10px; }
+  .authors { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; row-gap: 2px; }
+  .authors span { white-space: nowrap; }
+  .affil { color: var(--muted); margin: 0 0 6px; line-height: 1.7; }
+  sup { font-size: .65em; }
+  .email { color: var(--muted); font-size: .92rem; margin: 0 0 36px; }
+  .email code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 999px;
+    background: #24292f; color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem;
+  }
+  .btn:hover { background: #3d444d; }
+  .btn.disabled { background: #8c959f; cursor: default; pointer-events: none; }
+  .btn svg { width: 18px; height: 18px; fill: currentColor; }
+  .btn .hf { font-size: 1.15rem; line-height: 1; }
+  section { padding: 56px 0; }
+  section.method { padding: 80px 0; }
+  section.method figure { max-width: 900px; margin: 0 auto; }
+  section.method h2 { margin-bottom: 36px; }
+  section.method figcaption { margin-top: 22px; }
+  section.alt { background: var(--bg-alt); }
+  h2 { font-size: 1.6rem; text-align: center; margin: 0 0 26px; }
+  p { margin: 0 0 14px; }
+  .abstract { max-width: 860px; margin: 0 auto; text-align: justify; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  figcaption { color: var(--muted); font-size: .93rem; margin-top: 10px; text-align: justify; }
+  .highlights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 26px 0 6px; }
+  .hl { background: var(--accent-soft); border-radius: 10px; padding: 16px 10px; text-align: center; }
+  .hl .num { font-size: 1.7rem; font-weight: 700; color: var(--accent); }
+  .hl .lab { font-size: .88rem; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; margin: 0 auto; font-size: .95rem; min-width: 560px; }
+  th, td { padding: 7px 14px; text-align: center; border-bottom: 1px solid var(--border); }
+  th { border-bottom: 2px solid var(--text); font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; }
+  tr.ours td { background: var(--accent-soft); font-weight: 700; }
+  tr.sep td { border-top: 2px solid var(--border); }
+  .note { color: var(--muted); font-size: .88rem; text-align: center; margin-top: 10px; }
+  .qual { display: grid; grid-template-columns: 74px repeat(8, 1fr); gap: 4px; align-items: center; }
+  .qual .prompt { font-size: .78rem; font-style: italic; text-align: center; color: var(--muted); line-height: 1.25; align-self: end; padding-bottom: 4px; }
+  .qual .row-label { font-size: .85rem; font-weight: 600; text-align: right; padding-right: 6px; }
+  .qual .cell { position: relative; }
+  .qual .cell img { width: 100%; display: block; border-radius: 3px; }
+  .qual .mark {
+    position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,.9); font-size: 13px; font-weight: 700; line-height: 20px; text-align: center;
+  }
+  .mark.ok { color: var(--ok); }
+  .mark.bad { color: var(--bad); }
+  pre {
+    background: #f6f8fa; border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; overflow-x: auto; font-size: .86rem; position: relative;
+  }
+  .copy {
+    position: absolute; top: 8px; right: 8px; border: 1px solid var(--border); background: #fff;
+    border-radius: 6px; padding: 3px 10px; font-size: .8rem; cursor: pointer;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 26px 0 40px; }
+  @media (max-width: 760px) {
+    h1 { font-size: 1.65rem; margin-bottom: 24px; }
+    header.container { padding-top: 64px; padding-bottom: 36px; }
+    section { padding: 40px 0; }
+    section.method { padding: 48px 0; }
+    .highlights { grid-template-columns: repeat(2, 1fr); }
+    .qual { grid-template-columns: 52px repeat(4, 1fr); }
+    .qual .hide-sm { display: none; }
+    figcaption, .abstract { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<header class="container">
+  <h1><span class="name">FoLA</span>: Latent Forethought Guides<br>Unified Image Generation</h1>
+  <p class="authors">
+    <span><a href="https://fuxiangzhai.github.io/" style="color:inherit;text-decoration:none">Fuxiang Zhai</a><sup>1</sup></span><span><a href="https://ephemeral182.github.io/" style="color:inherit;text-decoration:none">Sixiang Chen</a><sup>1</sup></span><span>Tengjun Huang<sup>1</sup></span><span><a href="https://yingjinli.github.io/" style="color:inherit;text-decoration:none">Yingjin Li</a><sup>1</sup></span><span><a href="https://sites.google.com/site/indexlzhu/home?authuser=0" style="color:inherit;text-decoration:none">Lei Zhu</a><sup>1,2,*</sup></span>
+  </p>
+  <p class="affil"><sup>1</sup>The Hong Kong University of Science and Technology (Guangzhou)<br><sup>2</sup>The Hong Kong University of Science and Technology<br><sup>*</sup>Corresponding author</p>
+  <p class="email"><code>fzhai598@connect.hkust-gz.edu.cn</code></p>
+  <div class="buttons">
+    <a class="btn disabled" id="paper-btn" href="#" aria-disabled="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 2.5L17.5 8H14zM8 13h8v1.6H8zm0 3.2h8v1.6H8zm0-6.4h4v1.6H8z"/></svg>
+      Paper (arXiv, coming soon)
+    </a>
+    <a class="btn" href="https://github.com/fuxiangzhai/FoLA">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      Code
+    </a>
+    <a class="btn" id="model-btn" href="https://huggingface.co/FuxiangZhai/FoLA">
+      <span class="hf" aria-hidden="true">&#129303;</span>
+      Model
+    </a>
+    <a class="btn" id="dataset-btn" href="https://huggingface.co/datasets/FuxiangZhai/FoLA-14K">
+      <span class="hf" aria-hidden="true">&#129303;</span>
+      FoLA-14K Dataset
+    </a>
+    <a class="btn" href="#bibtex">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 9v2h10v-2zm0 4v2h7v-2z"/></svg>
+      BibTeX
+    </a>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <figure>
+      <img src="static/images/teaser.jpg" alt="FoLA overview: reflect before drawing, distill the checklist effect, performance and latent reuse">
+      <figcaption>
+        <b>FoLA distills the effect of explicit checklists into latent guidance.</b>
+        (a) FoLA writes latent tokens from the prompt before denoising and uses them in a single generation pass.
+        (b) We distill the fixed teacher's checklist-induced velocity change; the paired example uses the same prompt and noise.
+        (c) Gains over BAGEL with absolute scores labeled (top), and GenEval at the fixed joint FoLA checkpoint with per-prompt latents, one cached mean latent context, same-norm random latents, or no latents (bottom).
+      </figcaption>
+    </figure>
+    <div class="highlights">
+      <div class="hl"><div class="num">+8.96</div><div class="lab">GenEval over BAGEL</div></div>
+      <div class="hl"><div class="num">+9.15</div><div class="lab">GenEval 2 over BAGEL</div></div>
+      <div class="hl"><div class="num">+2.51</div><div class="lab">DPG-Bench over BAGEL</div></div>
+      <div class="hl"><div class="num">+4.01</div><div class="lab">T2I-CompBench++ over BAGEL</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <h2>Abstract</h2>
+    <div class="abstract">
+      <p>
+        Unified multimodal models can identify visual requirements in a prompt that their generators still miss.
+        A prompt-derived checklist can help by making those requirements explicit before denoising.
+        Explicit checklists add text decoding for each prompt. In our comparison, matching pooled checklist hidden states yields no clear gain on GenEval or GenEval 2.
+        We introduce <b>FoLA (Forethought with Latent Actions)</b> to internalize the checklist's effect on the generator as latent guidance.
+        At each sampled state on the student's denoising trajectory, a fixed teacher predicts velocities from the prompt alone and from the same prompt with the checklist appended.
+        We use the difference between these predictions to amplify the checklist's effect in a training target for jointly optimizing the latent policy and the student's generation LoRA.
+        At inference, the policy writes latent tokens once from the prompt before denoising, and the generator uses the same latent context throughout a single generation pass.
+        Under matched evaluation, joint FoLA improves over both the released BAGEL weights and the FoLA-SFT initialization on all four benchmarks.
+        Relative to BAGEL, FoLA gains 8.96 points on GenEval, 9.15 on GenEval 2, 2.51 on DPG-Bench, and 4.01 on T2I-CompBench++.
+        Among FoLA-SFT failures detected by BAGEL's understanding branch, FoLA fixes 39%, versus 26% for explicit checklists.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="method">
+  <div class="container">
+    <h2>Method</h2>
+    <figure>
+      <img src="static/images/pipeline.jpg" alt="FoLA training and inference pipeline">
+      <figcaption>
+        <b>FoLA training and inference.</b>
+        <b>(a) Training.</b> SFT initializes the teacher and the student. OPSD (on-policy self-distillation) uses states from the current student's denoising trajectory.
+        At each state, the fixed teacher predicts velocities with and without the checklist. Their difference shapes the target for jointly training the latent policy and student LoRA.
+        <b>(b) Inference.</b> The policy writes latent tokens once from the prompt, and the generator reuses the latent context throughout denoising.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <h2>Results</h2>
+    <p style="text-align:center">Matched protocol: same prompts, generation batches and initial noise for every method. All OPSD variants start from FoLA-SFT and share the fixed teacher, velocity target and 1,016-update budget.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Variant</th><th>GenEval</th><th>DPG-Bench</th><th>GenEval 2</th><th>T2I-CompBench++</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BAGEL (released)</td><td>77.40</td><td>85.54</td><td>22.07</td><td>51.02</td></tr>
+          <tr><td>FoLA-SFT</td><td>79.79</td><td>86.87</td><td>25.25</td><td>52.99</td></tr>
+          <tr class="sep"><td>Policy only (FoLA-P)</td><td>85.12*</td><td>87.71*</td><td>29.93*</td><td>54.33*</td></tr>
+          <tr><td>LoRA only (FoLA-L)</td><td>85.27*</td><td>87.37</td><td>30.77*</td><td>54.84*</td></tr>
+          <tr><td>Joint, latents off</td><td>84.07*</td><td>87.87*</td><td>30.05*</td><td>54.53*</td></tr>
+          <tr class="ours"><td>Joint (FoLA)</td><td>86.36*</td><td>88.05*</td><td>31.21*</td><td>55.04*</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">*: paired 95% bootstrap CI of the gain over FoLA-SFT lies above zero. GenEval 2 reports the Soft-TIFA geometric mean; T2I-CompBench++ reports the mean of eight categories.</p>
+
+    <h2 style="margin-top:34px">Which failures get fixed?</h2>
+    <p style="text-align:center">FoLA-SFT GenEval failures (same prompt, image index and noise). <i>Noticed</i>: BAGEL's understanding branch answers "no" to a requirement that GenEval marks as failed.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Fixed, noticed (n=112)</th><th>Fixed, not noticed (n=121)</th><th>Broken passes (n=873)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>FoLA-SFT, guidance 6</td><td>1.8</td><td>28.1</td><td>3.3</td></tr>
+          <tr><td>FoLA-SFT + own checklist</td><td>25.9</td><td>45.5</td><td>3.8</td></tr>
+          <tr><td>FoLA-SFT + generic sentence</td><td>26.8</td><td>45.5</td><td>4.2</td></tr>
+          <tr><td>FoLA-P</td><td>36.6</td><td>54.5</td><td>5.0</td></tr>
+          <tr><td>FoLA-L (LoRA only)</td><td>35.7</td><td>59.5</td><td>5.4</td></tr>
+          <tr><td>FoLA, latents off</td><td>27.7</td><td>51.2</td><td>4.9</td></tr>
+          <tr class="ours"><td>FoLA</td><td>39.3</td><td>61.2</td><td>4.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Percentages. Broken: FoLA-SFT passes and the method fails.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>GenEval Examples with Identical Initial Noise</h2>
+    <div class="qual" id="qual"></div>
+    <figcaption style="margin-top:14px">
+      Each column shows one prompt ("a photo of &hellip;") and image index; marks give the official GenEval verdict.
+      FoLA corrects counts (columns 1&ndash;2), color (3), a missing object (4), attribute binding (5) and spatial relations (6&ndash;8) while keeping the layout and style of the matched sample.
+      The columns are selected from the 95 images that both BAGEL and FoLA-SFT fail and FoLA passes; 30 images show the reverse pattern.
+    </figcaption>
+  </div>
+</section>
+
+<section class="alt" id="bibtex">
+  <div class="container">
+    <h2>BibTeX</h2>
+<pre><button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('bib').innerText);this.textContent='Copied'">Copy</button><code id="bib">@article{zhai2026fola,
+  title   = {FoLA: Latent Forethought Guides Unified Image Generation},
+  author  = {Zhai, Fuxiang and Chen, Sixiang and Huang, Tengjun and Li, Yingjin and Zhu, Lei},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 The FoLA authors.
+</footer>
+
+<script>
+  const prompts = [
+    ["four broccolis", "00230_0"], ["three suitcases", "00242_1"], ["a white orange", "00335_0"],
+    ["a frisbee and an apple", "00155_0"], ["a pink handbag and a black scissors", "00486_0"],
+    ["a hot dog left of a suitcase", "00370_0"], ["a hot dog right of a skateboard", "00391_1"],
+    ["a bus below a toothbrush", "00371_0"]
+  ];
+  const rows = [["BAGEL", "bagel", false], ["FoLA-SFT", "stagea", false], ["FoLA", "fola", true]];
+  const q = document.getElementById("qual");
+  const add = (html, cls) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; q.appendChild(d); return d; };
+  add("", "");
+  prompts.forEach(([p], i) => add(p, "prompt" + (i >= 4 ? " hide-sm" : "")));
+  rows.forEach(([label, key, ok]) => {
+    add(label === "FoLA" ? "<b>FoLA</b>" : label, "row-label");
+    prompts.forEach(([p, id], i) => add(
+      `<img loading="lazy" src="static/images/qual/${id}_${key}.jpg" alt="${label}: a photo of ${p}">` +
+      `<span class="mark ${ok ? "ok" : "bad"}">${ok ? "&#10003;" : "&#10007;"}</span>`,
+      "cell" + (i >= 4 ? " hide-sm" : "")));
+  });
+</script>
+</body>
+</html>
