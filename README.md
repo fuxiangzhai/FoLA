@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1 align="center">FoLA: Latent Forethought Guides Unified Image Generation</h1>
+<h2 align="center">FoLA: Latent Forethought Guides Unified Image Generation</h2>
 
 <p align="center"><a href="https://fuxiangzhai.github.io/">Fuxiang Zhai</a><sup>1</sup>, &nbsp;<a href="https://ephemeral182.github.io/">Sixiang Chen</a><sup>1</sup>, &nbsp;Tengjun Huang<sup>1</sup>, &nbsp;<a href="https://yingjinli.github.io/">Yingjin Li</a><sup>1</sup>, &nbsp;<a href="https://sites.google.com/site/indexlzhu/home?authuser=0">Lei Zhu</a><sup>1,2,*</sup></p>
 
