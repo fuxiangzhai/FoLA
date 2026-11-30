@@ -9,7 +9,7 @@
 <p align="center"><sup>*</sup>Corresponding author</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Paper-arXiv%20(coming%20soon)-b31b1b.svg" alt="Paper">
+  <a href="https://arxiv.org/abs/2611.36426"><img src="https://img.shields.io/badge/arXiv-2611.36426-b31b1b.svg" alt="arXiv"></a>
   <a href="https://fuxiangzhai.github.io/FoLA/"><img src="https://img.shields.io/badge/Project-Page-2A6F97.svg" alt="Project Page"></a>
   <a href="https://huggingface.co/FuxiangZhai/FoLA"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Model-FoLA-FFD21E.svg" alt="Model"></a>
   <a href="https://huggingface.co/datasets/FuxiangZhai/FoLA-14K"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-FoLA--14K-FF9D00.svg" alt="Dataset"></a>
@@ -248,7 +248,7 @@ Apache License 2.0 (see [LICENSE](LICENSE)). Derived from [BAGEL](https://github
 @article{zhai2026fola,
   title   = {FoLA: Latent Forethought Guides Unified Image Generation},
   author  = {Zhai, Fuxiang and Chen, Sixiang and Huang, Tengjun and Li, Yingjin and Zhu, Lei},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2611.36426},
   year    = {2026}
 }
 ```
